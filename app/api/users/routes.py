@@ -41,6 +41,7 @@ def _email_password_login():
         email=user.email,
         user_id=user.id,
         client_id=user.client_id,
+        user_type=user.user_type,
     )
     return Response.success(
         {

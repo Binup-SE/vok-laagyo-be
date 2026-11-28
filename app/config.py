@@ -31,7 +31,6 @@ class Config:
     )
     JWT_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", str(60 * 24)))
 
-
     @property
     def is_development(self) -> bool:
         return self.ENV.strip().lower() in {"development", "dev", "local"}

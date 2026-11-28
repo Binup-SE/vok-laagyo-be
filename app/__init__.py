@@ -29,7 +29,7 @@ def create_app(config_object: type[Config] | Config | None = None) -> Flask:
     # Import models so Flask-Migrate / Alembic see metadata
     from app import models  # noqa: F401
 
-    app.register_blueprint(api_bp, url_prefix="/api/v1")
+    app.register_blueprint(api_bp, url_prefix="/api")
     _register_error_handlers(app)
     _register_db_hooks(app)
 
