@@ -47,22 +47,6 @@ def validate_login(body: dict) -> tuple[dict | None, str | None]:
     return {"email": email.lower(), "password": password}, None
 
 
-def validate_client_create(body: dict) -> tuple[dict | None, str | None]:
-    name, err = _require_str(body, "name")
-    if err:
-        return None, err
-    return {"name": name}, None
-
-
-def validate_client_update(body: dict) -> tuple[dict | None, str | None]:
-    name, err = _require_str(body, "name", required=False)
-    if err:
-        return None, err
-    if name is None:
-        return None, "name is required."
-    return {"name": name}, None
-
-
 def validate_client_user_create(body: dict) -> tuple[dict | None, str | None]:
     email, err = _require_str(body, "email")
     if err:

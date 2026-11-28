@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.models import Client, SuperAdmin, User
+from app.models import SuperAdmin, User
 
 
 def serialize_superadmin(row: SuperAdmin) -> dict:
@@ -15,16 +15,6 @@ def serialize_superadmin(row: SuperAdmin) -> dict:
         "first_name": row.first_name,
         "last_name": row.last_name,
         "name": name,
-    }
-
-
-def serialize_client(client: Client) -> dict:
-    return {
-        "id": str(client.id),
-        "name": client.name,
-        "is_deleted": client.is_deleted,
-        "date_added": client.date_added.isoformat() if client.date_added else None,
-        "date_updated": client.date_updated.isoformat() if client.date_updated else None,
     }
 
 

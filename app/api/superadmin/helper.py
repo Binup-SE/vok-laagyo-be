@@ -1,4 +1,4 @@
-"""DB helpers for superadmin auth + clients/users CRUD."""
+"""DB helpers for superadmin auth + client-user CRUD."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from uuid import UUID
 
 from app.common.password import check_password, hash_password
 from app.extensions import db
-from app.models import Client, SuperAdmin, User
+from app.models import SuperAdmin, User
 
 
 def get_superadmin_by_email(email: str) -> SuperAdmin | None:
@@ -37,36 +37,6 @@ def authenticate_superadmin(email: str, password: str) -> tuple[SuperAdmin | Non
     if not check_password(password, row.password):
         return None, "Invalid email or password.", "INVALID_CREDENTIALS"
     return row, None, None
-
-
-def list_clients(*, include_deleted: bool = False) -> list[Client]:
-    query = Client.query
-    if not include_deleted:
-        query = query.filter_by(is_deleted=False)
-    return query.order_by(Client.date_added.desc()).all()
-
-
-def get_client(client_id: UUID) -> Client | None:
-    return Client.query.filter_by(id=client_id, is_deleted=False).first()
-
-
-def create_client(name: str) -> Client:
-    client = Client(name=name, is_deleted=False)
-    db.session.add(client)
-    db.session.commit()
-    return client
-
-
-def update_client(client: Client, name: str) -> Client:
-    client.name = name
-    db.session.commit()
-    return client
-
-
-def soft_delete_client(client: Client) -> Client:
-    client.is_deleted = True
-    db.session.commit()
-    return client
 
 
 def list_client_users(client_id: UUID) -> list[User]:

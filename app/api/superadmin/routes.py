@@ -1,4 +1,4 @@
-"""Superadmin routes — auth + clients/users CRUD (assignment-style thin handlers)."""
+"""Superadmin routes — auth + client-users CRUD (assignment-style thin handlers)."""
 
 from __future__ import annotations
 
@@ -7,29 +7,19 @@ from uuid import UUID
 from flask import g, request
 from sqlalchemy.exc import IntegrityError
 
+from app.api.clients.helper import get_client
 from app.api.superadmin import superadmin_bp
 from app.api.superadmin.helper import (
     authenticate_superadmin,
-    create_client,
     create_client_user,
     create_superadmin,
-    get_client,
     get_client_user,
     list_client_users,
-    list_clients,
-    soft_delete_client,
     soft_delete_client_user,
-    update_client,
     update_client_user,
 )
-from app.api.superadmin.serializer import (
-    serialize_client,
-    serialize_superadmin,
-    serialize_user,
-)
+from app.api.superadmin.serializer import serialize_superadmin, serialize_user
 from app.api.superadmin.validators import (
-    validate_client_create,
-    validate_client_update,
     validate_client_user_create,
     validate_client_user_update,
     validate_login,
@@ -86,73 +76,6 @@ def logout():
 @require_superadmin
 def me():
     return Response.success(serialize_superadmin(g.superadmin))
-
-
-@superadmin_bp.get("/clients")
-@require_superadmin
-def clients_list():
-    rows = list_clients()
-    return Response.success([serialize_client(row) for row in rows])
-
-
-@superadmin_bp.post("/clients")
-@require_superadmin
-def clients_create():
-    body = request.get_json(silent=True) or {}
-    data, error = validate_client_create(body)
-    if error:
-        return Response.bad_request(error, key="INVALID_FORM_DATA")
-
-    try:
-        client = create_client(data["name"])
-        return Response.success(serialize_client(client), status_code=201)
-    except Exception:
-        db.session.rollback()
-        return Response.server_error()
-
-
-@superadmin_bp.get("/clients/<uuid:client_id>")
-@require_superadmin
-def clients_get(client_id: UUID):
-    client = get_client(client_id)
-    if client is None:
-        return Response.not_found("Client not found.", key="CLIENT_NOT_FOUND")
-    return Response.success(serialize_client(client))
-
-
-@superadmin_bp.patch("/clients/<uuid:client_id>")
-@require_superadmin
-def clients_update(client_id: UUID):
-    client = get_client(client_id)
-    if client is None:
-        return Response.not_found("Client not found.", key="CLIENT_NOT_FOUND")
-
-    body = request.get_json(silent=True) or {}
-    data, error = validate_client_update(body)
-    if error:
-        return Response.bad_request(error, key="INVALID_FORM_DATA")
-
-    try:
-        client = update_client(client, data["name"])
-        return Response.success(serialize_client(client))
-    except Exception:
-        db.session.rollback()
-        return Response.server_error()
-
-
-@superadmin_bp.delete("/clients/<uuid:client_id>")
-@require_superadmin
-def clients_delete(client_id: UUID):
-    client = get_client(client_id)
-    if client is None:
-        return Response.not_found("Client not found.", key="CLIENT_NOT_FOUND")
-
-    try:
-        client = soft_delete_client(client)
-        return Response.success(serialize_client(client))
-    except Exception:
-        db.session.rollback()
-        return Response.server_error()
 
 
 @superadmin_bp.get("/clients/<uuid:client_id>/users")
