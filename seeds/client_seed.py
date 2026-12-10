@@ -15,5 +15,8 @@ def seed_dev_client() -> Client:
 
     client = Client(name=DEV_CLIENT_NAME)
     db.session.add(client)
+    db.session.flush()
+    from app.api.restaurant.helper import new_restaurant
+    db.session.add(new_restaurant(client))
     db.session.commit()
     return client

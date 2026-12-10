@@ -54,6 +54,9 @@ def get_client(client_id: UUID) -> Client | None:
 def create_client(name: str, *, actor_id: UUID | None = None) -> Client:
     client = Client(name=name, is_deleted=False, added_by=actor_id, updated_by=actor_id)
     db.session.add(client)
+    db.session.flush()
+    from app.api.restaurant.helper import new_restaurant
+    db.session.add(new_restaurant(client, actor_id))
     db.session.commit()
     return client
 

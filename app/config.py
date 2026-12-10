@@ -30,6 +30,11 @@ class Config:
         default=ENV.strip().lower() in {"development", "dev", "local"},
     )
     JWT_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", str(60 * 24)))
+    MAX_CONTENT_LENGTH = 21_000_000
+    SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
+    SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    SUPABASE_STORAGE_BUCKET = os.getenv("SUPABASE_STORAGE_BUCKET", "restaurant-images")
+    SUPABASE_PRIVATE_STORAGE_BUCKET = os.getenv("SUPABASE_PRIVATE_STORAGE_BUCKET", "restaurant-files")
 
     @property
     def is_development(self) -> bool:

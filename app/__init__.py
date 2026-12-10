@@ -21,6 +21,8 @@ def create_app(config_object: type[Config] | Config | None = None) -> Flask:
         BASE_DOMAIN=cfg.BASE_DOMAIN,
         ALLOW_PATH_TENANT=cfg.ALLOW_PATH_TENANT,
         JWT_EXPIRE_MINUTES=cfg.JWT_EXPIRE_MINUTES,
+        MAX_CONTENT_LENGTH=cfg.MAX_CONTENT_LENGTH,
+        **{key: getattr(cfg, key) for key in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_STORAGE_BUCKET", "SUPABASE_PRIVATE_STORAGE_BUCKET")},
     )
 
     db.init_app(app)
@@ -41,6 +43,10 @@ def create_app(config_object: type[Config] | Config | None = None) -> Flask:
 
 
 def _register_error_handlers(app: Flask) -> None:
+    @app.errorhandler(413)
+    def _handle_large_upload(_exc):
+        return Response.error("Choose a file under 20 MB (images under 5 MB).", key="UPLOAD_TOO_LARGE", status_code=413)
+
     @app.errorhandler(AppError)
     def _handle_app_error(exc: AppError):
         return Response.from_error(exc)
